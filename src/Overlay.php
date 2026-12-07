@@ -672,6 +672,12 @@ class Overlay
 			{
 				throw new Api\Exception\NoPermission();
 			}
+			// and so has the video: no questions on another course's video
+			if (empty($data['video_id']) || !is_scalar($data['video_id']) || (int)self::$db->select(So::VIDEO_TABLE, 'course_id',
+					['video_id' => (int)$data['video_id']], __LINE__, __FILE__, false, '', self::APP)->fetchColumn() !== (int)$data['course_id'])
+			{
+				throw new Api\Exception\NoPermission();
+			}
 
 			$overlay_id = self::write($data);
 
