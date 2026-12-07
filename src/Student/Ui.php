@@ -907,13 +907,17 @@ class Ui
 		$user = $GLOBALS['egw_info']['user']['account_id'];
 		$bo = new SmallParT\Bo($user);
 		// check video is accessible eg. not draft for students
-		if (!($video = $bo->readVideo($video_id)) || !$bo->videoAccessible($video))
+		// the course must be the video's own: the directory is created as root from these ids
+		if (!($video = $bo->readVideo($video_id)) || !$bo->videoAccessible($video) ||
+			!is_scalar($course_id) || (string)(int)$course_id !== (string)$course_id || (int)$course_id !== (int)$video['course_id'])
 		{
 			$response->data(array(
 				'message' => lang ('Failed to create the file! Because you do not have enough permission to this video!')
 			));
 			return false;
 		}
+		$course_id = (int)$video['course_id'];
+		$video_id = (int)$video['video_id'];
 
 		$base_dir = "/apps/smallpart/$course_id/$video_id/";
 		if (!Api\Vfs::is_dir($base_dir))
